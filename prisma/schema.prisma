@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum ItemStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String?
+  email        String   @unique
+  passwordHash String?
+  role         Role     @default(USER)
+  bookings     Booking[]
+}
+
+model Category {
+  id    String @id @default(cuid())
+  name  String
+  slug  String @unique
+  items Item[]
+}
+
+model Item {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  pricePerDay Float
+  size        String?
+  color       String?
+  genderStyle String?
+  status      ItemStatus @default(ACTIVE)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  bookings    Booking[]
+}
+
+model Booking {
+  id        String @id @default(cuid())
+  userId    String
+  itemId    String
+  startDate DateTime
+  endDate   DateTime
+  status    BookingStatus @default(PENDING)
+
+  user User @relation(fields: [userId], references: [id])
+  item Item @relation(fields: [itemId], references: [id])
+}
